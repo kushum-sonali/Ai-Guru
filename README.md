@@ -1,159 +1,100 @@
-# Turborepo starter
+# 🎙️ AI Guru
 
-This Turborepo starter is maintained by the Turborepo core team.
+An **AI mentor you talk to** — not type at. It teaches developers step by step, from beginner to advanced, holds a real-time voice conversation like a call, and **draws flow diagrams on a whiteboard while it explains**, the way a good teacher fills a board. It can also **search the web** for accurate facts and be **interrupted mid-sentence**.
 
-## Using this example
+## Why
 
-Run the following command:
+Most beginners already have AI tools — they just don't know how to *use* them (prompting, agents, where AI fits in a workflow). Docs and chatbots don't close that gap. An AI that **sits beside you — listens, guides, corrects, draws, and teaches when it matters** — does.
 
-```sh
-npx create-turbo@latest
+## Features
+
+- 🎙️ **Real-time voice** — talk to the mentor, it talks back (Gemini Live, native audio)
+- ✏️ **Live whiteboard** — it draws flow diagrams as it explains, synced to its voice
+- 🔎 **Web search** — pulls accurate facts from docs / GitHub / Stack Overflow (Tavily)
+- ⏸️ **Interruptible** — cut it off mid-sentence and it pivots (barge-in)
+- 💬 **Persistent chat + board** — reopen a lesson and your history is there
+- 🔐 **Auth** — email/password + Google OAuth
+
+## Tech stack
+
+| Layer | Tech |
+|-------|------|
+| Voice AI | Google **Gemini Live API** (native audio) via `@google/genai` + **Web Audio API** |
+| Whiteboard | **Excalidraw** + **dagre** (graph auto-layout) |
+| Text agent | **LangGraph** + **LangChain** |
+| Web search | **Tavily API** (server-side) |
+| Frontend | **React 19** + **Vite** + **TypeScript** + **Tailwind** + **Redux Toolkit** |
+| Backend | **Node** + **Express** + **MongoDB** (Mongoose) + **JWT** |
+| Monorepo | **Turborepo** + **pnpm** |
+
+## How the real-time voice works
+
+```
+mic → Web Audio capture → 48kHz float → 16kHz 16-bit PCM → base64
+    → Gemini Live (WebSocket) → understands the audio DIRECTLY (no speech-to-text)
+    → streams back 24kHz audio + a live transcript
+    → browser plays audio gaplessly + shows transcript
 ```
 
-## What's inside?
+The guru **chains tools** in one turn: `web_search` (browser → backend → Tavily → facts) → `draw_on_whiteboard` (a rendering engine: measure text → dagre layout → Excalidraw) → then speaks the answer.
 
-This Turborepo includes the following packages/apps:
+**Key idea:** the AI never outputs pixel coordinates. It describes *structure* (nodes + edges); the [whiteboard engine](apps/web/src/whiteboard/engine.ts) decides *where* — measuring text, laying out with dagre, and placing diagrams in empty canvas. *Intelligence vs. rendering.*
 
-### Apps and Packages
+## Project structure
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```
+apps/
+  web/       React + Vite frontend (voice guru, whiteboard, chat)
+  backend/   Express API + MongoDB + LangGraph agent + /search
+  docs/      (unused turborepo starter)
+packages/    shared config / components
 ```
 
-Without global `turbo`, use your package manager:
+## Getting started
 
+### Prerequisites
+- Node 18+, pnpm
+- MongoDB (local or [Atlas](https://www.mongodb.com/atlas))
+- A **Google Gemini** API key and a **Tavily** API key
+
+### 1. Install
 ```sh
-cd my-turborepo
-npx turbo build
-pnpm dlx turbo build
-pnpm exec turbo build
+pnpm install
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
+### 2. Configure env
+Copy the examples and fill in your keys:
 ```sh
-turbo build --filter=docs
+cp apps/backend/.env.example apps/backend/.env
+cp apps/web/.env.example apps/web/.env
 ```
 
-Without global `turbo`:
-
+### 3. Run (3 processes)
 ```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+# Terminal 1 — Express API (:3000)
+cd apps/backend && pnpm start
+
+# Terminal 2 — LangGraph text agent (:2024)
+cd apps/backend && npx @langchain/langgraph-cli dev
+
+# Terminal 3 — frontend (:5173)
+cd apps/web && pnpm dev
 ```
 
-### Develop
+Open http://localhost:5173, create a lesson, and click **Start call**. 🎧 *Use headphones* — otherwise the mic hears the guru and interruption won't work.
 
-To develop all apps and packages, run the following command:
+## The tools (agentic)
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+Both tools follow the same 4 beats — **declare → call → handle → respond**:
 
-```sh
-cd my-turborepo
-turbo dev
-```
+- **`draw_on_whiteboard`** — the AI sends `{ nodes, edges }`; the engine renders a laid-out flowchart on Excalidraw.
+- **`web_search`** — the AI sends `{ query }`; the browser calls the backend `/search`, which queries Tavily and returns `{ answer, sources }`.
 
-Without global `turbo`, use your package manager:
+## Notes & limitations
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
+- ⚠️ The in-browser voice guru uses a Gemini key that ships in the frontend bundle — fine for local/demo, **not** for a public production site. Move the Live session to a server relay before launching.
+- The **voice guru** is the primary experience; the LangGraph text agent is a secondary text-chat brain.
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+---
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+Built as a learning project — real-time voice AI, agentic tool-calling, and live diagram rendering from scratch.
