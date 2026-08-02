@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+@source "../../../packages/components/src/**/*.{ts,tsx}";
+
+@import "@repo/ui/globals.css";

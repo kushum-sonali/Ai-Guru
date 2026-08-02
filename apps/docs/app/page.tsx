@@ -1,102 +1,74 @@
-import Image, { type ImageProps } from "next/image";
-import { Button } from "@repo/ui/button";
 import styles from "./page.module.css";
-
-type Props = Omit<ImageProps, "src"> & {
-  srcLight: string;
-  srcDark: string;
-};
-
-const ThemeImage = (props: Props) => {
-  const { srcLight, srcDark, ...rest } = props;
-
-  return (
-    <>
-      <Image {...rest} src={srcLight} className="imgLight" />
-      <Image {...rest} src={srcDark} className="imgDark" />
-    </>
-  );
-};
 
 export default function Home() {
   return (
     <div className={styles.page}>
       <main className={styles.main}>
-        <ThemeImage
-          className={styles.logo}
-          srcLight="turborepo-dark.svg"
-          srcDark="turborepo-light.svg"
-          alt="Turborepo logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>apps/docs/app/page.tsx</code>
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new/clone?demo-description=Learn+to+implement+a+monorepo+with+a+two+Next.js+sites+that+has+installed+three+local+packages.&demo-image=%2F%2Fimages.ctfassets.net%2Fe5382hct74si%2F4K8ZISWAzJ8X1504ca0zmC%2F0b21a1c6246add355e55816278ef54bc%2FBasic.png&demo-title=Monorepo+with+Turborepo&demo-url=https%3A%2F%2Fexamples-basic-web.vercel.sh%2F&from=templates&project-name=Monorepo+with+Turborepo&repository-name=monorepo-turborepo&repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fturborepo%2Ftree%2Fmain%2Fexamples%2Fbasic&root-directory=apps%2Fdocs&skippable-integrations=1&teamSlug=vercel&utm_source=create-turbo"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://turborepo.dev/docs?utm_source"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
+        <div style={{ textAlign: "center", marginBottom: "48px" }}>
+          <span style={{
+            display: "inline-block",
+            fontSize: "12px",
+            fontWeight: 500,
+            background: "#EEEDFE",
+            color: "#3C3489",
+            padding: "4px 14px",
+            borderRadius: "20px",
+            marginBottom: "16px"
+          }}>
+            AI-Guru docs
+          </span>
+
+          <h1 style={{ fontSize: "36px", fontWeight: 500, margin: "0 0 12px" }}>
+            Learn by building, not reading
+          </h1>
+
+          <p style={{ fontSize: "16px", color: "#666", margin: "0 0 28px" }}>
+            Visual, interactive, step-by-step lessons for MERN · AI Engineering · LLMs
+          </p>
+
+          <a href="/learn" style={{
+            display: "inline-block",
+            padding: "10px 24px",
+            border: "1px solid #ddd",
+            borderRadius: "8px",
+            fontWeight: 500,
+            fontSize: "14px",
+            textDecoration: "none",
+            color: "inherit"
+          }}>
+            Start learning →
           </a>
         </div>
-        <Button appName="docs" className={styles.secondary}>
-          Open alert
-        </Button>
+
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: "12px"
+        }}>
+          {tracks.map((track) => (
+            <a key={track.title} href={track.href} style={{
+              display: "block",
+              padding: "20px",
+              border: "1px solid #eee",
+              borderRadius: "12px",
+              textDecoration: "none",
+              color: "inherit"
+            }}>
+              <p style={{ fontSize: "11px", color: "#999", margin: "0 0 6px" }}>{track.label}</p>
+              <p style={{ fontSize: "15px", fontWeight: 500, margin: "0 0 4px" }}>{track.title}</p>
+              <p style={{ fontSize: "13px", color: "#666", margin: 0 }}>{track.desc}</p>
+            </a>
+          ))}
+        </div>
+
       </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://vercel.com/templates?search=turborepo&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://turborepo.dev?utm_source=create-turbo"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to turborepo.dev →
-        </a>
-      </footer>
     </div>
   );
 }
+
+const tracks = [
+  { label: "Track 1", title: "MERN Stack", desc: "React, Node, MongoDB, Express", href: "/learn/mern" },
+  { label: "Track 2", title: "AI Engineering", desc: "LLMs, RAG, Agents, MCP", href: "/learn/ai" },
+  { label: "Track 3", title: "System Design", desc: "SaaS architecture, scale", href: "/learn/system-design" },
+];

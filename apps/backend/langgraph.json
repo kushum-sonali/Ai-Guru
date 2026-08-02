@@ -1,0 +1,12 @@
+{
+  "node_version": "20",
+  "graphs": { "agent": "./src/agent.js:agent" },
+  "env": ".env",
+  "http": {
+    "cors": {
+      "allow_origins": ["http://localhost:5173"],
+      "allow_methods": ["GET", "POST", "OPTIONS"],
+      "allow_headers": ["Content-Type", "Authorization"]
+    }
+  }
+}
